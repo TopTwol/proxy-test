@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h2>HTTP Proxy Tester</h2>
+  <input id="proxy" placeholder="IP:PORT" style="width:200px;">
+  <button onclick="testProxy()">Test</button>
+  <pre id="output"></pre>
+
+<script>
+async function testProxy() {
+  const out = document.getElementById("output");
+  out.textContent = "Testing...";
+
+  let proxy = document.getElementById("proxy").value.trim();
+  if (!proxy.includes(":")) {
+    out.textContent = "Invalid format. Use IP:PORT";
+    return;
+  }
+
+  const url = "https://httpbin.org/ip"; // checks IP on remote server
+
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      mode: "cors",
+      headers: {
+        "Proxy": proxy,
+        "Proxy-Authorization": ""
+      }
+    });
+
+    if (!response.ok) {
+      out.textContent = "Proxy responded but not OK: " + response.status;
+      return;
+    }
+
+    const data = await response.json();
+    out.textContent = "SUCCESS\nProxy works!\nReturned IP: " + data.origin;
+
+  } catch (e) {
+    out.textContent = "FAILED\nProxy didn't work or blocked.\n" + e;
+  }
+}
+</script>
+</body>
+</html>
